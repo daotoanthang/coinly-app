@@ -1,98 +1,178 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
+import { Button } from '@react-navigation/elements';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Swiper from 'react-native-swiper';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const { t } = useTranslation();
+  const swiperRef = useRef<Swiper | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const slides = [0, 1, 2];
+
+  const features = [
+    { icon: require('@/assets/images/cut-money.png'), text: t('getStartedScreen.cutMoney') },
+    { icon: require('@/assets/images/save-money.png'), text: t('getStartedScreen.growYourMoney') },
+    { icon: require('@/assets/images/money.png'), text: t('getStartedScreen.placeMoney') },
+  ];
+
+  const handlePaginationPress = (index: number) => {
+    swiperRef.current?.scrollBy(index - activeSlide);
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}><Image source={require('@/assets/images/logo.png')} style={styles.logo} />
+        <LanguageSwitcher /></View>
+      <Swiper
+        ref={swiperRef}
+        style={styles.wrapper}
+        loop
+        showsPagination={false}
+        onIndexChanged={setActiveSlide}
+      >
+        {slides.map((slide) => (
+          <View key={slide} style={styles.slide}>
+            <View style={styles.features}>
+              {features.map((feature) => (
+                <View key={feature.text} style={styles.feature}>
+                  <View style={styles.wrapperFeatureLogo}>
+                    <Image source={feature.icon} style={styles.logoFeature} />
+                  </View>
+                  <Text style={styles.featureText}>{feature.text}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.slideBottom}>
+              <Text style={styles.descriptionText}>{t('getStartedScreen.simpleWayToTakeCareOfYourFinances')}</Text>
+              <View style={styles.paginationContainer}>
+                {slides.map((_, index) => (
+                  <TouchableOpacity
+                    key={`pagination-${index}`}
+                    onPress={() => handlePaginationPress(index)}
+                    style={[styles.paginationDot, activeSlide === index && styles.paginationDotActive]}
+                  />
+                ))}
+              </View>
+            </View>
+          </View>
+        ))}
+      </Swiper>
+
+      <View style={styles.Actions}>
+        <Button action={{ type: 'navigate', payload: { screen: 'SignUp' } }} style={styles.button}>{t('getStartedScreen.signUp')}</Button>
+        <Button action={{ type: 'navigate', payload: { screen: 'SignIn' } }} style={styles.button}>{t('getStartedScreen.signIn')}</Button>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  Actions: {
+    width: '100%',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingVertical: 40,
+  },
+  button: {
+    width: '100%',
+  },
+  container: {
+    flex: 1,
+    alignItems: 'stretch',
+    backgroundColor: 'white',
+    justifyContent: 'flex-start',
+    gap: 12,
+    paddingHorizontal: 16,
+  },
+  header: {
+    width: '100%',
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  logo: {
+    width: 150,
+    height: 150,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  wrapper: {
+    width: '100%',
+    height: 260,
+    marginTop: 8,
+  },
+  features: {
+    width: '100%',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    gap: 12,
+  },
+  slide: {
+    flex: 1,
+    height: '100%',
+    width: '100%',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    alignItems: 'stretch',
+    paddingVertical: 10,
+  },
+  feature: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: 12,
+  },
+  featureText: {
+    flex: 1,
+    textAlign: 'left',
+  },
+  descriptionText: {
+    width: '100%',
+    textAlign: 'center',
+  },
+  slideBottom: {
+    width: '100%',
+    gap: 10,
+  },
+  paginationContainer: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  paginationDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#D1D5DB',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  paginationDotActive: {
+    backgroundColor: '#111827',
+  },
+  logoFeature: {
+    width: 30,
+    height: 30,
+  },
+  wrapperFeatureLogo: {
+    width: 50,
+    height: 50,
+    backgroundColor: 'lightgray',
+    borderRadius: 55,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

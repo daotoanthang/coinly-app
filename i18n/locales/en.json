@@ -1,0 +1,13 @@
+{
+  "homeScreen": {
+    "title": "Home Screen"
+  },
+  "getStartedScreen": {
+    "signUp": "Sign up for free",
+    "signIn": "Sign in",
+    "simpleWayToTakeCareOfYourFinances": "A simple way to take care of your finances",
+    "cutMoney": "Cut unnecessary expenses",
+    "growYourMoney": "Grow savings rapidly",
+    "placeMoney": "All your money in one place"
+  }
+}

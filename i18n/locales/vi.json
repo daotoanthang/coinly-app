@@ -1,0 +1,13 @@
+{
+  "homeScreen": {
+    "title": "Màn hình chính"
+  },
+  "getStartedScreen": {
+    "signUp": "Đăng ký miễn phí",
+    "signIn": "Đăng nhập",
+    "simpleWayToTakeCareOfYourFinances": "Một cách đơn giản để quản lý tài chính của bạn",
+    "cutMoney": "Cắt giảm các khoản chi tiêu không cần thiết",
+    "growYourMoney": "Tăng tiết kiệm nhanh chóng",
+    "placeMoney": "Tất cả tiền của bạn ở một nơi"
+  }
+}
